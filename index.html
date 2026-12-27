@@ -3,47 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tirex Coder - Remote Control Config</title>
+<title>Status</title>
 <style>
 :root{color-scheme:dark}
-body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0e1116;color:#e7e9ee;margin:0;padding:22px;line-height:1.5}
-h1{font-size:21px;margin:0 0 4px}
-p.sub{color:#9aa4b2;margin:0 0 18px;font-size:13px}
-.card{background:#161b22;border:1px solid #2a3240;border-radius:12px;padding:14px 16px;margin:0 0 14px}
-.row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #202733;font-size:14px}
-.row:last-child{border-bottom:0}
-.k{color:#9aa4b2;white-space:nowrap}
-.v{text-align:right;word-break:break-word}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-pre.pretty{background:#0b0f14;border:1px solid #202733;border-radius:10px;padding:12px;overflow:auto;font-size:11px;white-space:pre-wrap;word-break:break-all}
-h2{font-size:13px;color:#9aa4b2;text-transform:uppercase;letter-spacing:.08em;margin:22px 0 8px}
+html,body{height:100%;margin:0}
+body{display:flex;align-items:center;justify-content:center;background:#0e1116;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.pill{font-size:72px;font-weight:800;letter-spacing:.06em;padding:20px 60px;border-radius:24px;border:2px solid}
+.on{color:#4ade80;border-color:#166534;background:#052e16}
+.off{color:#f87171;border-color:#7f1d1d;background:#2a0a0a}
 </style>
 </head>
 <body>
-<h1>Tirex Coder - Remote Control Config</h1>
-<p class="sub">Published by Tirex Control. The Tirex Coder app reads the JSON block in this file and applies the schedule + live instructions to every install.</p>
-<div class="card">
-  <div class="row"><span class="k">Force mode</span><span class="v mono">lock</span></div>
-  <div class="row"><span class="k">App ON until</span><span class="v">(not set)</span></div>
-  <div class="row"><span class="k">OFF window</span><span class="v">(not set)</span></div>
-  <div class="row"><span class="k">Locked reply</span><span class="v">A.I on maintenance please comeback later</span></div>
-  <div class="row"><span class="k">Live rules</span><span class="v">(empty)</span></div>
-  <div class="row"><span class="k">GitHub mirror</span><span class="v mono">(not set)</span></div>
-  <div class="row"><span class="k">Updated</span><span class="v">2026-12-27 15:17:41 UTC / 2026-12-27 20:47:41 IST</span></div>
-</div>
-<h2>Machine config</h2>
-<pre class="pretty">{
-  &quot;v&quot;: 1,
-  &quot;updated&quot;: 1798384661239,
-  &quot;force&quot;: &quot;lock&quot;,
-  &quot;on_until&quot;: null,
-  &quot;off_from&quot;: null,
-  &quot;off_until&quot;: null,
-  &quot;locked_text&quot;: &quot;A.I on maintenance please comeback later&quot;,
-  &quot;rules&quot;: &quot;&quot;,
-  &quot;gh&quot;: &quot;&quot;,
-  &quot;sig&quot;: &quot;bdeb9fdde7e2bb48ed7de8a5544fff8ce1ea2a4e84449fc5758618cb21b665c2&quot;
-}</pre>
-<script id="tirex-config" type="application/json">{"v":1,"updated":1798384661239,"force":"lock","on_until":null,"off_from":null,"off_until":null,"locked_text":"A.I on maintenance please comeback later","rules":"","gh":"","sig":"bdeb9fdde7e2bb48ed7de8a5544fff8ce1ea2a4e84449fc5758618cb21b665c2"}</script>
+<div id="st" class="pill">...</div>
+<script id="tirex-config" type="application/json">{"v":1,"updated":1798385309548,"force":"lock","on_until":null,"off_from":null,"off_until":null,"locked_text":"A.I on maintenance please comeback later","rules":"","gh":"","sig":"d324321138843d61132a8591194bec739be72b33899fc3c290e7fe7d00cf3d94"}</script>
+<script>
+(function(){
+  var cfg;
+  try { cfg = JSON.parse(document.getElementById("tirex-config").textContent); } catch (e) { cfg = null; }
+  var el = document.getElementById("st");
+  function isOn() {
+    if (!cfg) return false;
+    if (cfg.force === "lock") return false;
+    if (cfg.force === "unlock") return true;
+    var t = Date.now();
+    if (cfg.off_from != null && cfg.off_until != null && t >= cfg.off_from && t < cfg.off_until) return false;
+    if (cfg.on_until != null && t >= cfg.on_until) return false;
+    return true;
+  }
+  function render() {
+    var v = isOn();
+    el.textContent = v ? "ON" : "OFF";
+    el.className = "pill " + (v ? "on" : "off");
+  }
+  render();
+  setInterval(render, 5000);
+})();
+</script>
 </body>
 </html>
