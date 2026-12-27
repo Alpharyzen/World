@@ -8,19 +8,29 @@
 :root{color-scheme:dark}
 html,body{height:100%;margin:0}
 body{display:flex;align-items:center;justify-content:center;background:#0e1116;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.box{text-align:center}
 .pill{font-size:72px;font-weight:800;letter-spacing:.06em;padding:20px 60px;border-radius:24px;border:2px solid}
 .on{color:#4ade80;border-color:#166534;background:#052e16}
 .off{color:#f87171;border-color:#7f1d1d;background:#2a0a0a}
+.count{margin-top:28px;font-size:20px;font-weight:700;letter-spacing:.08em;color:#94a3b8}
+.count b{font-size:28px;color:#38bdf8;margin-left:6px}
 </style>
 </head>
 <body>
+<div class="box">
 <div id="st" class="pill">...</div>
+<div class="count">LIVE AI USERS TODAY:<b id="cnt">0</b></div>
+</div>
 <script id="tirex-config" type="application/json">{"v":1,"updated":1798398824936,"force":"none","on_until":null,"off_from":null,"off_until":null,"locked_text":"A.I on maintenance please comeback later","rules":"","gh":"","sig":"deeb6153726196887637727a69f52c47a04c9a12c4534aa04c0c0190a4262499"}</script>
 <script>
 (function(){
   var cfg;
   try { cfg = JSON.parse(document.getElementById("tirex-config").textContent); } catch (e) { cfg = null; }
   var el = document.getElementById("st");
+  var cnt = document.getElementById("cnt");
+  var api = atob("aHR0cHM6Ly9hYmFjdXMuamFzb25jYW1lcm9uLmRldg==");
+  var ns = "tirex-coder-live";
+  var busy = false;
   function isOn() {
     if (!cfg) return false;
     if (cfg.force === "lock") return false;
@@ -35,8 +45,34 @@ body{display:flex;align-items:center;justify-content:center;background:#0e1116;f
     el.textContent = v ? "ON" : "OFF";
     el.className = "pill " + (v ? "on" : "off");
   }
+  function dayKey() {
+    var d = new Date(Date.now() + 19800000);
+    var y = d.getUTCFullYear();
+    var m = ("0" + (d.getUTCMonth() + 1)).slice(-2);
+    var day = ("0" + d.getUTCDate()).slice(-2);
+    return "u-" + y + m + day;
+  }
+  function done() { busy = false; }
+  function loadCount() {
+    if (busy || typeof fetch !== "function") return;
+    busy = true;
+    try {
+      fetch(api + "/get/" + ns + "/" + dayKey(), { cache: "no-store" })
+        .then(function (r) {
+          if (r.status === 404) return { value: 0 };
+          return r.ok ? r.json() : null;
+        })
+        .then(function (j) {
+          if (j && typeof j.value === "number" && cnt) cnt.textContent = String(j.value);
+        })
+        .catch(function () {})
+        .then(done);
+    } catch (e) { done(); }
+  }
   render();
+  loadCount();
   setInterval(render, 5000);
+  setInterval(loadCount, 10000);
 })();
 </script>
 </body>
