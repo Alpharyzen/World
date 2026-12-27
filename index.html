@@ -15,7 +15,7 @@ body{display:flex;align-items:center;justify-content:center;background:#0e1116;f
 </head>
 <body>
 <div id="st" class="pill">...</div>
-<script id="tirex-config" type="application/json">{"v":1,"updated":1798396799190,"force":"unlock","on_until":1798396920000,"off_from":null,"off_until":null,"locked_text":"A.I on maintenance please comeback later","rules":"","gh":"","sig":"e9eb621e16aa39319ae0a1cf330e890c5ca7b303d5475947a0f89ad20e0aa006"}</script>
+<script id="tirex-config" type="application/json">{"v":1,"updated":1798398245202,"force":"unlock","on_until":null,"off_from":null,"off_until":null,"locked_text":"A.I on maintenance please comeback later","rules":"","gh":"","sig":"97f0af3b1eec9b82899c4b1b58eedf58b012e71bb8cd2971c6159beefe221f7d"}</script>
 <script>
 (function(){
   var cfg;
@@ -24,10 +24,10 @@ body{display:flex;align-items:center;justify-content:center;background:#0e1116;f
   function isOn() {
     if (!cfg) return false;
     if (cfg.force === "lock") return false;
-    if (cfg.force === "unlock") return true;
     var t = Date.now();
-    if (cfg.off_from != null && cfg.off_until != null && t >= cfg.off_from && t < cfg.off_until) return false;
     if (cfg.on_until != null && t >= cfg.on_until) return false;
+    if (cfg.force === "unlock") return true;
+    if (cfg.off_from != null && cfg.off_until != null && t >= cfg.off_from && t < cfg.off_until) return false;
     return true;
   }
   function render() {
